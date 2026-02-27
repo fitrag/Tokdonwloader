@@ -2,9 +2,14 @@
 
 import Image from 'next/image';
 import { useState, useEffect } from "react";
-import { Download, Play, Heart, MessageCircle, Share2, Zap, Ban, Gem, Link, Copy, FileVideo, Sun, Moon } from "lucide-react";
+import { Download, Play, Heart, MessageCircle, Share2, Zap, Ban, Gem, Link, Copy, FileVideo, Sun, Moon, X, Smartphone } from "lucide-react";
 
 type Theme = 'dark' | 'light';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
 
 interface VideoInfo {
   title: string;
@@ -24,6 +29,9 @@ export default function Home() {
   const [error, setError] = useState("");
   const [videoInfo, setVideoInfo] = useState<VideoInfo | null>(null);
   const [theme, setTheme] = useState<Theme>('dark');
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [showInstallBanner, setShowInstallBanner] = useState(false);
+  const [isInstalled, setIsInstalled] = useState(false);
 
   // Initialize theme from localStorage or system preference
   useEffect(() => {
@@ -42,8 +50,54 @@ export default function Home() {
     localStorage.setItem('theme', theme);
   }, [theme]);
 
+  // Handle PWA install prompt
+  useEffect(() => {
+    // Check if already installed
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
+    if (isStandalone) {
+      setIsInstalled(true);
+      return;
+    }
+
+    // Listen for beforeinstallprompt
+    const handleBeforeInstallPrompt = (e: Event) => {
+      e.preventDefault();
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
+      // Check if user previously dismissed the banner
+      const dismissed = localStorage.getItem('pwa-install-dismissed');
+      if (!dismissed) {
+        setShowInstallBanner(true);
+      }
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    };
+  }, []);
+
   const toggleTheme = () => {
     setTheme(prev => prev === 'dark' ? 'light' : 'dark');
+  };
+
+  const handleInstallPWA = async () => {
+    if (!deferredPrompt) return;
+    
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    
+    if (outcome === 'accepted') {
+      setIsInstalled(true);
+    }
+    
+    setDeferredPrompt(null);
+    setShowInstallBanner(false);
+  };
+
+  const dismissInstallBanner = () => {
+    setShowInstallBanner(false);
+    localStorage.setItem('pwa-install-dismissed', 'true');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -123,7 +177,7 @@ export default function Home() {
         : 'bg-gray-50 text-gray-900'
     }`}>
       {/* Navigation */}
-      <nav className={`fixed top-0 left-0 right-0 z-50 backdrop-blur-sm border-b transition-colors duration-300 ${
+      <nav className={`fixed top-0 left-0 right-0 z-40 backdrop-blur-sm border-b transition-colors duration-300 ${
         theme === 'dark' 
           ? 'bg-black/80 border-zinc-800' 
           : 'bg-white/80 border-gray-200'
@@ -157,6 +211,60 @@ export default function Home() {
           </div>
         </div>
       </nav>
+
+      {/* PWA Install Banner */}
+      {showInstallBanner && !isInstalled && (
+        <div className={`fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:max-w-sm z-50 p-4 rounded-xl border shadow-lg transition-colors ${
+          theme === 'dark'
+            ? 'bg-zinc-900 border-zinc-800'
+            : 'bg-white border-gray-200'
+        }`}>
+          <div className="flex items-start gap-3">
+            <div className={`p-2 rounded-lg ${
+              theme === 'dark' ? 'bg-zinc-800' : 'bg-gray-100'
+            }`}>
+              <Smartphone className={`w-5 h-5 ${
+                theme === 'dark' ? 'text-white' : 'text-gray-900'
+              }`} />
+            </div>
+            <div className="flex-1">
+              <h3 className={`font-medium text-sm mb-1 ${
+                theme === 'dark' ? 'text-white' : 'text-gray-900'
+              }`}>
+                Install TokDownload App
+              </h3>
+              <p className={`text-xs mb-3 ${
+                theme === 'dark' ? 'text-zinc-400' : 'text-gray-500'
+              }`}>
+                Add to home screen for quick access and offline support
+              </p>
+              <div className="flex gap-2">
+                <button
+                  onClick={handleInstallPWA}
+                  className={`flex-1 py-2 px-3 rounded-lg text-sm font-medium transition-colors ${
+                    theme === 'dark'
+                      ? 'bg-white text-black hover:bg-zinc-200'
+                      : 'bg-gray-900 text-white hover:bg-gray-800'
+                  }`}
+                >
+                  Install
+                </button>
+                <button
+                  onClick={dismissInstallBanner}
+                  className={`p-2 rounded-lg transition-colors ${
+                    theme === 'dark'
+                      ? 'hover:bg-zinc-800 text-zinc-400'
+                      : 'hover:bg-gray-100 text-gray-500'
+                  }`}
+                  aria-label="Dismiss"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Hero Section */}
       <section className="min-h-[60vh] flex items-center justify-center pt-24 pb-16 px-6">
