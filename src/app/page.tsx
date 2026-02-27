@@ -8,6 +8,7 @@ interface VideoInfo {
   author: string;
   authorAvatar: string;
   videoUrl: string;
+  videoUrlNoWatermark: string;
   coverImage: string;
   likes: string;
   comments: string;
@@ -44,14 +45,26 @@ export default function Home() {
     }
   };
 
-  const downloadVideo = (noWatermark: boolean = false) => {
+  const downloadVideo = async (noWatermark: boolean = false) => {
     if (!videoInfo) return;
     
     const videoUrl = noWatermark 
-      ? videoInfo.videoUrl 
+      ? videoInfo.videoUrlNoWatermark 
       : videoInfo.videoUrl;
     
-    window.open(videoUrl, "_blank");
+    if (!videoUrl) {
+      setError("Video URL not available");
+      return;
+    }
+    
+    // Trigger download
+    const link = document.createElement('a');
+    link.href = videoUrl;
+    link.target = '_blank';
+    link.download = `tiktok_${Date.now()}.mp4`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   return (

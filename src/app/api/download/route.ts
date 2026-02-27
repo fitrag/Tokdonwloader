@@ -12,71 +12,49 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    // Extract TikTok video ID from URL
-    const videoIdMatch = url.match(/video\/(\d+)/);
-    const videoId = videoIdMatch ? videoIdMatch[1] : null;
+    // Using TikWM API - Free TikTok downloader API
+    const apiUrl = `https://www.tikwm.com/api/?url=${encodeURIComponent(url)}&hd=1`;
+    
+    const response = await fetch(apiUrl, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
 
-    if (!videoId) {
+    if (!response.ok) {
+      throw new Error("Failed to fetch video");
+    }
+
+    const data = await response.json();
+    
+    if (data.code !== 0) {
+      // If API returns error, try alternative
       return NextResponse.json(
-        { error: "Invalid TikTok URL" },
+        { error: data.msg || "Could not fetch video" },
         { status: 400 }
       );
     }
 
-    // Using TikHub API (free tier) - you can replace with your own API key
-    // For demo purposes, we'll use a mock response
-    // In production, use: https://api.tikhub.io/ or similar service
+    const videoData = data.data;
     
-    const response = await fetch(
-      `https://api.tikhub.io/api/video/data?video_url=${encodeURIComponent(url)}`,
-      {
-        headers: {
-          "Authorization": "Bearer demo",
-        },
-      }
-    );
-
-    // If the API call fails, return mock data for demo
-    if (!response.ok) {
-      // Mock data for demonstration
-      return NextResponse.json({
-        title: "Check out this amazing video! 🎵 #fyp #viral #tiktok",
-        author: "TikTok Creator",
-        authorAvatar: "https://picsum.photos/200",
-        videoUrl: "https://www.w3schools.com/html/mov_bbb.mp4",
-        coverImage: "https://picsum.photos/400/700",
-        likes: "1.2M",
-        comments: "8.5K",
-        shares: "12.3K",
-      });
-    }
-
-    const data = await response.json();
-
     return NextResponse.json({
-      title: data.title || "TikTok Video",
-      author: data.author?.name || "Unknown",
-      authorAvatar: data.author?.avatar || "https://picsum.photos/200",
-      videoUrl: data.video_url || data.video?.download_url,
-      coverImage: data.cover_image || data.video?.cover,
-      likes: data.stats?.like_count ? formatNumber(data.stats.like_count) : "0",
-      comments: data.stats?.comment_count ? formatNumber(data.stats.comment_count) : "0",
-      shares: data.stats?.share_count ? formatNumber(data.stats.share_count) : "0",
+      title: videoData.title || "TikTok Video",
+      author: videoData.author?.nickname || "Unknown",
+      authorAvatar: videoData.author?.avatar || "https://picsum.photos/200",
+      videoUrl: videoData.play,
+      videoUrlNoWatermark: videoData.hdplay || videoData.play,
+      coverImage: videoData.cover || videoData.origin_cover,
+      likes: formatNumber(videoData.digg_count || 0),
+      comments: formatNumber(videoData.comment_count || 0),
+      shares: formatNumber(videoData.share_count || 0),
     });
   } catch (error) {
     console.error("Download error:", error);
     
-    // Return mock data on error for demo
-    return NextResponse.json({
-      title: "Amazing TikTok Video 🎵 #fyp #viral",
-      author: "Creator",
-      authorAvatar: "https://picsum.photos/200",
-      videoUrl: "https://www.w3schools.com/html/mov_bbb.mp4",
-      coverImage: "https://picsum.photos/400/700",
-      likes: "2.3M",
-      comments: "15.2K",
-      shares: "25.8K",
-    });
+    return NextResponse.json(
+      { error: "Failed to download video. Please check the URL and try again." },
+      { status: 500 }
+    );
   }
 }
 
