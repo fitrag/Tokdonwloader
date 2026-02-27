@@ -58,8 +58,38 @@ export default function Home() {
       return;
     }
     
-    // For streaming URLs, opening in new tab is more reliable
-    window.open(videoUrl, '_blank');
+    try {
+      setLoading(true);
+      
+      // Fetch the video as a blob for direct download
+      const response = await fetch(videoUrl);
+      if (!response.ok) {
+        throw new Error("Failed to fetch video");
+      }
+      
+      const blob = await response.blob();
+      const blobUrl = window.URL.createObjectURL(blob);
+      
+      // Create temporary anchor element to trigger download
+      const anchor = document.createElement('a');
+      anchor.href = blobUrl;
+      anchor.download = `tiktok_video_${Date.now()}.mp4`;
+      anchor.style.display = 'none';
+      document.body.appendChild(anchor);
+      anchor.click();
+      
+      // Clean up
+      setTimeout(() => {
+        document.body.removeChild(anchor);
+        window.URL.revokeObjectURL(blobUrl);
+      }, 100);
+      
+    } catch (err) {
+      // Fallback: open in new tab if download fails
+      window.open(videoUrl, '_blank');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
