@@ -1,7 +1,7 @@
 "use client";
 
 import Image from 'next/image';
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Download, Play, Heart, MessageCircle, Share2, Zap, Ban, Gem, Link, Copy, FileVideo } from "lucide-react";
 
 interface VideoInfo {
@@ -18,11 +18,6 @@ interface VideoInfo {
 
 export default function Home() {
   const [url, setUrl] = useState("");
-  const [isMounted, setIsMounted] = useState(false);
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [videoInfo, setVideoInfo] = useState<VideoInfo | null>(null);
@@ -137,7 +132,7 @@ export default function Home() {
       </section>
 
       {/* Video Preview Section */}
-      {isMounted && videoInfo && (
+      {videoInfo && (
         <section className="py-12 px-6">
           <div className="max-w-lg mx-auto">
             <div className="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden">
