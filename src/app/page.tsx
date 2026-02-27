@@ -1,8 +1,10 @@
 "use client";
 
 import Image from 'next/image';
-import { useState } from "react";
-import { Download, Play, Heart, MessageCircle, Share2, Zap, Ban, Gem, Link, Copy, FileVideo } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Download, Play, Heart, MessageCircle, Share2, Zap, Ban, Gem, Link, Copy, FileVideo, Sun, Moon } from "lucide-react";
+
+type Theme = 'dark' | 'light';
 
 interface VideoInfo {
   title: string;
@@ -21,6 +23,28 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [videoInfo, setVideoInfo] = useState<VideoInfo | null>(null);
+  const [theme, setTheme] = useState<Theme>('dark');
+
+  // Initialize theme from localStorage or system preference
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('theme') as Theme | null;
+    if (savedTheme) {
+      setTheme(savedTheme);
+    } else if (window.matchMedia('(prefers-color-scheme: light)').matches) {
+      setTheme('light');
+    }
+  }, []);
+
+  // Apply theme class to document
+  useEffect(() => {
+    document.documentElement.classList.remove('dark', 'light');
+    document.documentElement.classList.add(theme);
+    localStorage.setItem('theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme(prev => prev === 'dark' ? 'light' : 'dark');
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -93,17 +117,43 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen bg-black text-white">
+    <main className={`min-h-screen transition-colors duration-300 ${
+      theme === 'dark' 
+        ? 'bg-black text-white' 
+        : 'bg-gray-50 text-gray-900'
+    }`}>
       {/* Navigation */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-black/80 backdrop-blur-sm border-b border-zinc-800">
+      <nav className={`fixed top-0 left-0 right-0 z-50 backdrop-blur-sm border-b transition-colors duration-300 ${
+        theme === 'dark' 
+          ? 'bg-black/80 border-zinc-800' 
+          : 'bg-white/80 border-gray-200'
+      }`}>
         <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
-          <div className="text-lg font-semibold flex items-center gap-2">
-            <Download className="w-5 h-5 text-zinc-400" />
+          <div className={`text-lg font-semibold flex items-center gap-2 ${
+            theme === 'dark' ? 'text-white' : 'text-gray-900'
+          }`}>
+            <Download className={`w-5 h-5 ${theme === 'dark' ? 'text-zinc-400' : 'text-gray-500'}`} />
             <span>TokDownload</span>
           </div>
-          <div className="flex items-center gap-6 text-sm text-zinc-500">
-            <a href="#features" className="hover:text-white transition-colors">Features</a>
-            <a href="#how-to" className="hover:text-white transition-colors">How</a>
+          <div className="flex items-center gap-6">
+            <a href="#features" className={`text-sm transition-colors hover:opacity-100 ${
+              theme === 'dark' ? 'text-zinc-500 hover:text-white' : 'text-gray-500 hover:text-gray-900'
+            }`}>Features</a>
+            <a href="#how-to" className={`text-sm transition-colors hover:opacity-100 ${
+              theme === 'dark' ? 'text-zinc-500 hover:text-white' : 'text-gray-500 hover:text-gray-900'
+            }`}>How</a>
+            {/* Theme Toggle Button */}
+            <button
+              onClick={toggleTheme}
+              className={`p-2 rounded-lg transition-colors ${
+                theme === 'dark' 
+                  ? 'hover:bg-zinc-800 text-zinc-400 hover:text-white' 
+                  : 'hover:bg-gray-200 text-gray-500 hover:text-gray-900'
+              }`}
+              aria-label="Toggle theme"
+            >
+              {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+            </button>
           </div>
         </div>
       </nav>
@@ -114,10 +164,14 @@ export default function Home() {
           <h1 className="text-3xl md:text-4xl font-bold mb-4">
             Download TikTok Videos
             <br />
-            <span className="text-zinc-400">Without Watermark</span>
+            <span className={theme === 'dark' ? 'text-zinc-400' : 'text-gray-500'}>
+              Without Watermark
+            </span>
           </h1>
           
-          <p className="text-zinc-500 mb-8">
+          <p className={`mb-8 ${
+            theme === 'dark' ? 'text-zinc-500' : 'text-gray-500'
+          }`}>
             Paste your TikTok link below to download videos instantly
           </p>
           
@@ -129,17 +183,27 @@ export default function Home() {
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 placeholder="Paste TikTok URL here..."
-                className="w-full px-4 py-3 bg-zinc-900 border border-zinc-800 rounded-xl text-white placeholder-zinc-600 focus:outline-none focus:border-zinc-700 transition-colors"
+                className={`w-full px-4 py-3 rounded-xl transition-colors focus:outline-none ${
+                  theme === 'dark'
+                    ? 'bg-zinc-900 border border-zinc-800 text-white placeholder-zinc-600 focus:border-zinc-700'
+                    : 'bg-white border border-gray-300 text-gray-900 placeholder-gray-400 focus:border-gray-400'
+                }`}
                 required
               />
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 bg-white text-black hover:bg-zinc-200 disabled:bg-zinc-800 disabled:text-zinc-500 rounded-xl font-medium transition-colors flex items-center justify-center gap-2"
+                className={`w-full py-3 rounded-xl font-medium transition-colors flex items-center justify-center gap-2 ${
+                  theme === 'dark'
+                    ? 'bg-white text-black hover:bg-zinc-200 disabled:bg-zinc-800 disabled:text-zinc-500'
+                    : 'bg-gray-900 text-white hover:bg-gray-800 disabled:bg-gray-300 disabled:text-gray-500'
+                }`}
               >
                 {loading ? (
                   <>
-                    <div className="w-4 h-4 border-2 border-zinc-500 border-t-transparent rounded-full animate-spin" />
+                    <div className={`w-4 h-4 border-2 rounded-full animate-spin ${
+                      theme === 'dark' ? 'border-zinc-500 border-t-transparent' : 'border-gray-500 border-t-transparent'
+                    }`} />
                     Processing...
                   </>
                 ) : (
@@ -154,7 +218,11 @@ export default function Home() {
 
           {/* Error Message */}
           {error && (
-            <div className="mt-4 p-3 bg-red-900/20 border border-red-900/30 rounded-lg text-red-400 text-sm">
+            <div className={`mt-4 p-3 rounded-lg text-sm ${
+              theme === 'dark'
+                ? 'bg-red-900/20 border-red-900/30 text-red-400'
+                : 'bg-red-50 border-red-200 text-red-600'
+            }`}>
               {error}
             </div>
           )}
@@ -165,7 +233,11 @@ export default function Home() {
       {videoInfo && (
         <section className="py-12 px-6">
           <div className="max-w-lg mx-auto">
-            <div className="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden">
+            <div className={`rounded-2xl overflow-hidden transition-colors ${
+              theme === 'dark'
+                ? 'bg-zinc-900 border border-zinc-800'
+                : 'bg-white border border-gray-200 shadow-lg'
+            }`}>
               {/* Video Preview */}
               <div className="aspect-[9/16] bg-black relative">
                 <Image 
@@ -193,16 +265,22 @@ export default function Home() {
                       className="object-cover"
                     />
                   </div>
-                  <div className="font-medium">{videoInfo.author}</div>
+                  <div className={`font-medium ${
+                    theme === 'dark' ? 'text-white' : 'text-gray-900'
+                  }`}>{videoInfo.author}</div>
                 </div>
                 
                 {/* Title */}
-                <p className="text-zinc-400 text-sm mb-4 line-clamp-2">
+                <p className={`text-sm mb-4 line-clamp-2 ${
+                  theme === 'dark' ? 'text-zinc-400' : 'text-gray-500'
+                }`}>
                   {videoInfo.title}
                 </p>
                 
                 {/* Stats */}
-                <div className="flex gap-4 mb-5 text-sm text-zinc-500">
+                <div className={`flex gap-4 mb-5 text-sm ${
+                  theme === 'dark' ? 'text-zinc-500' : 'text-gray-500'
+                }`}>
                   <div className="flex items-center gap-1">
                     <Heart className="w-4 h-4" />
                     <span>{videoInfo.likes}</span>
@@ -221,14 +299,22 @@ export default function Home() {
                 <div className="space-y-2">
                   <button 
                     onClick={() => downloadVideo(true)}
-                    className="w-full py-3 bg-white text-black hover:bg-zinc-200 rounded-xl font-medium transition-colors flex items-center justify-center gap-2"
+                    className={`w-full py-3 rounded-xl font-medium transition-colors flex items-center justify-center gap-2 ${
+                      theme === 'dark'
+                        ? 'bg-white text-black hover:bg-zinc-200'
+                        : 'bg-gray-900 text-white hover:bg-gray-800'
+                    }`}
                   >
                     <Download className="w-4 h-4" />
                     Download Without Watermark
                   </button>
                   <button 
                     onClick={() => downloadVideo(false)}
-                    className="w-full py-2.5 bg-zinc-800 hover:bg-zinc-700 rounded-xl font-medium transition-colors flex items-center justify-center gap-2"
+                    className={`w-full py-2.5 rounded-xl font-medium transition-colors flex items-center justify-center gap-2 ${
+                      theme === 'dark'
+                        ? 'bg-zinc-800 hover:bg-zinc-700 text-white'
+                        : 'bg-gray-200 hover:bg-gray-300 text-gray-900'
+                    }`}
                   >
                     <Download className="w-4 h-4" />
                     Download With Watermark
@@ -245,28 +331,58 @@ export default function Home() {
         <div className="max-w-3xl mx-auto">
           <div className="grid md:grid-cols-3 gap-4">
             {/* Feature 1 */}
-            <div className="p-6 rounded-xl bg-zinc-900/50 border border-zinc-800">
-              <Ban className="w-6 h-6 text-zinc-400 mb-3" />
-              <h3 className="font-medium mb-1">No Watermark</h3>
-              <p className="text-sm text-zinc-500">
+            <div className={`p-6 rounded-xl border transition-colors ${
+              theme === 'dark'
+                ? 'bg-zinc-900/50 border-zinc-800'
+                : 'bg-gray-100 border-gray-200'
+            }`}>
+              <Ban className={`w-6 h-6 mb-3 ${
+                theme === 'dark' ? 'text-zinc-400' : 'text-gray-500'
+              }`} />
+              <h3 className={`font-medium mb-1 ${
+                theme === 'dark' ? 'text-white' : 'text-gray-900'
+              }`}>No Watermark</h3>
+              <p className={`text-sm ${
+                theme === 'dark' ? 'text-zinc-500' : 'text-gray-500'
+              }`}>
                 Download clean videos without watermark
               </p>
             </div>
 
             {/* Feature 2 */}
-            <div className="p-6 rounded-xl bg-zinc-900/50 border border-zinc-800">
-              <Zap className="w-6 h-6 text-zinc-400 mb-3" />
-              <h3 className="font-medium mb-1">Fast Download</h3>
-              <p className="text-sm text-zinc-500">
+            <div className={`p-6 rounded-xl border transition-colors ${
+              theme === 'dark'
+                ? 'bg-zinc-900/50 border-zinc-800'
+                : 'bg-gray-100 border-gray-200'
+            }`}>
+              <Zap className={`w-6 h-6 mb-3 ${
+                theme === 'dark' ? 'text-zinc-400' : 'text-gray-500'
+              }`} />
+              <h3 className={`font-medium mb-1 ${
+                theme === 'dark' ? 'text-white' : 'text-gray-900'
+              }`}>Fast Download</h3>
+              <p className={`text-sm ${
+                theme === 'dark' ? 'text-zinc-500' : 'text-gray-500'
+              }`}>
                 Get your videos in seconds
               </p>
             </div>
 
             {/* Feature 3 */}
-            <div className="p-6 rounded-xl bg-zinc-900/50 border border-zinc-800">
-              <Gem className="w-6 h-6 text-zinc-400 mb-3" />
-              <h3 className="font-medium mb-1">100% Free</h3>
-              <p className="text-sm text-zinc-500">
+            <div className={`p-6 rounded-xl border transition-colors ${
+              theme === 'dark'
+                ? 'bg-zinc-900/50 border-zinc-800'
+                : 'bg-gray-100 border-gray-200'
+            }`}>
+              <Gem className={`w-6 h-6 mb-3 ${
+                theme === 'dark' ? 'text-zinc-400' : 'text-gray-500'
+              }`} />
+              <h3 className={`font-medium mb-1 ${
+                theme === 'dark' ? 'text-white' : 'text-gray-900'
+              }`}>100% Free</h3>
+              <p className={`text-sm ${
+                theme === 'dark' ? 'text-zinc-500' : 'text-gray-500'
+              }`}>
                 No fees, no subscriptions
               </p>
             </div>
@@ -275,30 +391,58 @@ export default function Home() {
       </section>
 
       {/* How to Use */}
-      <section id="how-to" className="py-20 px-6 bg-zinc-900/30">
+      <section id="how-to" className={`py-20 px-6 transition-colors duration-300 ${
+        theme === 'dark' ? 'bg-zinc-900/30' : 'bg-gray-100'
+      }`}>
         <div className="max-w-lg mx-auto">
-          <h2 className="text-xl font-semibold mb-8 text-center">How to Download</h2>
+          <h2 className={`text-xl font-semibold mb-8 text-center ${
+            theme === 'dark' ? 'text-white' : 'text-gray-900'
+          }`}>How to Download</h2>
 
           <div className="space-y-3">
-            <div className="flex items-center gap-4 p-4 rounded-xl bg-zinc-900/50 border border-zinc-800">
-              <div className="w-8 h-8 rounded-full bg-zinc-800 flex items-center justify-center text-sm font-medium shrink-0">1</div>
-              <div className="flex items-center gap-3 text-zinc-400">
+            <div className={`flex items-center gap-4 p-4 rounded-xl border transition-colors ${
+              theme === 'dark'
+                ? 'bg-zinc-900/50 border-zinc-800'
+                : 'bg-white border-gray-200'
+            }`}>
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium shrink-0 ${
+                theme === 'dark' ? 'bg-zinc-800 text-white' : 'bg-gray-200 text-gray-900'
+              }`}>1</div>
+              <div className={`flex items-center gap-3 ${
+                theme === 'dark' ? 'text-zinc-400' : 'text-gray-500'
+              }`}>
                 <Copy className="w-4 h-4" />
                 <span className="text-sm">Copy TikTok link</span>
               </div>
             </div>
 
-            <div className="flex items-center gap-4 p-4 rounded-xl bg-zinc-900/50 border border-zinc-800">
-              <div className="w-8 h-8 rounded-full bg-zinc-800 flex items-center justify-center text-sm font-medium shrink-0">2</div>
-              <div className="flex items-center gap-3 text-zinc-400">
+            <div className={`flex items-center gap-4 p-4 rounded-xl border transition-colors ${
+              theme === 'dark'
+                ? 'bg-zinc-900/50 border-zinc-800'
+                : 'bg-white border-gray-200'
+            }`}>
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium shrink-0 ${
+                theme === 'dark' ? 'bg-zinc-800 text-white' : 'bg-gray-200 text-gray-900'
+              }`}>2</div>
+              <div className={`flex items-center gap-3 ${
+                theme === 'dark' ? 'text-zinc-400' : 'text-gray-500'
+              }`}>
                 <Link className="w-4 h-4" />
                 <span className="text-sm">Paste link in input</span>
               </div>
             </div>
 
-            <div className="flex items-center gap-4 p-4 rounded-xl bg-zinc-900/50 border border-zinc-800">
-              <div className="w-8 h-8 rounded-full bg-zinc-800 flex items-center justify-center text-sm font-medium shrink-0">3</div>
-              <div className="flex items-center gap-3 text-zinc-400">
+            <div className={`flex items-center gap-4 p-4 rounded-xl border transition-colors ${
+              theme === 'dark'
+                ? 'bg-zinc-900/50 border-zinc-800'
+                : 'bg-white border-gray-200'
+            }`}>
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium shrink-0 ${
+                theme === 'dark' ? 'bg-zinc-800 text-white' : 'bg-gray-200 text-gray-900'
+              }`}>3</div>
+              <div className={`flex items-center gap-3 ${
+                theme === 'dark' ? 'text-zinc-400' : 'text-gray-500'
+              }`}>
                 <FileVideo className="w-4 h-4" />
                 <span className="text-sm">Download video</span>
               </div>
@@ -308,8 +452,14 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="py-8 px-6 border-t border-zinc-800">
-        <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-zinc-600">
+      <footer className={`py-8 px-6 border-t transition-colors duration-300 ${
+        theme === 'dark' 
+          ? 'border-zinc-800' 
+          : 'border-gray-200'
+      }`}>
+        <div className={`max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-sm ${
+          theme === 'dark' ? 'text-zinc-600' : 'text-gray-500'
+        }`}>
           <div className="flex items-center gap-2">
             <Download className="w-4 h-4" />
             <span>TokDownload</span>
