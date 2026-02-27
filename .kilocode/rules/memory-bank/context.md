@@ -14,6 +14,9 @@ The template is a clean Next.js 16 starter with TypeScript and Tailwind CSS 4. I
 - [x] ESLint configuration
 - [x] Memory bank documentation
 - [x] Recipe system for common features
+- [x] TikTok video downloader landing page (dark/minimalist theme)
+- [x] API route for TikTok video fetching via TikWM API
+- [x] Fix hydration error: added `suppressHydrationWarning` to `<html>` and `<body>` tags
 
 ## Current Structure
 
