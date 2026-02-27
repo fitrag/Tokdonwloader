@@ -1,5 +1,6 @@
 "use client";
 
+import Image from 'next/image';
 import { useState } from "react";
 import { Download, Play, Heart, MessageCircle, Share2, Zap, Ban, Gem, Link, Copy, FileVideo } from "lucide-react";
 
@@ -137,10 +138,11 @@ export default function Home() {
             <div className="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden">
               {/* Video Preview */}
               <div className="aspect-[9/16] bg-black relative">
-                <img 
+                <Image 
                   src={videoInfo.coverImage} 
                   alt={videoInfo.title}
-                  className="w-full h-full object-cover"
+                  fill
+                  className="object-cover"
                 />
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="w-14 h-14 bg-white/10 backdrop-blur-sm rounded-full flex items-center justify-center">
@@ -153,11 +155,14 @@ export default function Home() {
               <div className="p-5">
                 {/* Author */}
                 <div className="flex items-center gap-3 mb-3">
-                  <img 
-                    src={videoInfo.authorAvatar} 
-                    alt={videoInfo.author}
-                    className="w-10 h-10 rounded-full object-cover"
-                  />
+                  <div className="relative w-10 h-10 rounded-full overflow-hidden">
+                    <Image 
+                      src={videoInfo.authorAvatar} 
+                      alt={videoInfo.author}
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
                   <div className="font-medium">{videoInfo.author}</div>
                 </div>
                 
