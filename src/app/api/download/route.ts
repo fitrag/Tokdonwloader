@@ -12,12 +12,13 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    // Using TikWM API - Free TikTok downloader API
+    // Using TikWM API - reliable free TikTok downloader
     const apiUrl = `https://www.tikwm.com/api/?url=${encodeURIComponent(url)}&hd=1`;
     
     const response = await fetch(apiUrl, {
       headers: {
         "Content-Type": "application/json",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
       },
     });
 
@@ -28,22 +29,26 @@ export async function GET(request: NextRequest) {
     const data = await response.json();
     
     if (data.code !== 0) {
-      // If API returns error, try alternative
       return NextResponse.json(
-        { error: data.msg || "Could not fetch video" },
+        { error: data.msg || "Could not fetch video. Make sure the URL is valid." },
         { status: 400 }
       );
     }
 
     const videoData = data.data;
     
+    // TikWM provides play (with watermark) and hdplay (no watermark HD)
+    // Sometimes hdplay is not available, we fall back to play
+    const noWatermarkUrl = videoData.hdplay || videoData.play;
+    const withWatermarkUrl = videoData.play;
+    
     return NextResponse.json({
       title: videoData.title || "TikTok Video",
       author: videoData.author?.nickname || "Unknown",
       authorAvatar: videoData.author?.avatar || "https://picsum.photos/200",
-      videoUrl: videoData.play,
-      videoUrlNoWatermark: videoData.hdplay || videoData.play,
-      coverImage: videoData.cover || videoData.origin_cover,
+      videoUrl: withWatermarkUrl,
+      videoUrlNoWatermark: noWatermarkUrl,
+      coverImage: videoData.cover || videoData.origin_cover || "",
       likes: formatNumber(videoData.digg_count || 0),
       comments: formatNumber(videoData.comment_count || 0),
       shares: formatNumber(videoData.share_count || 0),

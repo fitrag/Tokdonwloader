@@ -57,14 +57,8 @@ export default function Home() {
       return;
     }
     
-    // Trigger download
-    const link = document.createElement('a');
-    link.href = videoUrl;
-    link.target = '_blank';
-    link.download = `tiktok_${Date.now()}.mp4`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    // For streaming URLs, opening in new tab is more reliable
+    window.open(videoUrl, '_blank');
   };
 
   return (
